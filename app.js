@@ -99,14 +99,16 @@
     var best=null, bd=1e9;
     pts.forEach(function(li){
       var list=li.parentElement.getBoundingClientRect();
-      if(mouseX<list.left-30||mouseX>list.right+30||mouseY<list.top-18||mouseY>list.bottom+18) return;
+      if(mouseY<list.top-18||mouseY>list.bottom+18) return;   /* y only: x is ignored */
       var r=li.getBoundingClientRect();
       var d=mouseY<r.top?r.top-mouseY:(mouseY>r.bottom?mouseY-r.bottom:0);
       if(d<bd){ bd=d; best=li; }
     });
     return best;
   }
+  var overProfile=false;
   function follow(){
+    if(overProfile) return;
     var li=nearest();
     if(!li || li===peeked) return;
     if(peeked && peeked!==li) release(peeked);
@@ -115,6 +117,7 @@
   }
   /* a pointer scrolled out above the viewport folds away instantly, and the scroll position is corrected so the view does not move */
   function foldPast(){
+    if(overProfile) return;
     var shift=0;
     pts.forEach(function(li){
       if(!li._open||li._pinned) return;
@@ -132,6 +135,10 @@
   window.addEventListener('pointermove',function(e){
     if(e.pointerType==='touch') return;
     mouseX=e.clientX; mouseY=e.clientY;
+    var t=e.target, was=overProfile;
+    overProfile=!!(t&&t.closest&&t.closest('#profile,#ptab'));
+    if(was&&!overProfile){ clearTimeout(settle); settle=setTimeout(function(){ foldPast(); follow(); },120); }
+    if(overProfile) return;
     if(!ticking){ ticking=true; requestAnimationFrame(function(){ ticking=false; follow(); }); }
   },{passive:true});
   window.addEventListener('scroll',function(){
