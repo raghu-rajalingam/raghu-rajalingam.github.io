@@ -209,3 +209,5 @@ body.p-collapsed .ptab.peek,body.p-collapsed .ptab:focus-visible{transform:trans
   body{font-size:12px}
   .entry{padding-bottom:24px;break-inside:auto}
 }
+
+html,body{overflow-anchor:none}
