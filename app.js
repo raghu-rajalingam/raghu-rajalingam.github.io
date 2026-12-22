@@ -88,6 +88,7 @@
     b.setAttribute('aria-pressed',detailed);
     b.textContent=detailed?'Collapse all':'Expand all';
   }
+  var touchOnly=window.matchMedia('(hover: none)').matches||window.matchMedia('(pointer: coarse)').matches;
   var peeked=null, mouseY=null, mouseX=null, settle=null, ticking=false;
   function entryOf(li){ return li.closest('.entry'); }
   function release(li){ /* collapse a hover-opened pointer unless it was pinned by a click */
@@ -135,7 +136,11 @@
   },{passive:true});
   window.addEventListener('scroll',function(){
     foldPast();
-    clearTimeout(settle); settle=setTimeout(follow,160);
+    clearTimeout(settle);
+    settle=setTimeout(function(){
+      if(touchOnly){ mouseX=window.innerWidth/2; mouseY=window.innerHeight/2; } /* phones: follow the middle of the screen */
+      follow();
+    },touchOnly?220:160);
   },{passive:true});
   pts.forEach(function(li){
     var entry=entryOf(li);
